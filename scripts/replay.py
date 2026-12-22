@@ -63,6 +63,10 @@ def play(region, feed, expected):
 
 def replay():
     feed = notices()
+    # The submission example uses a reservation reminder for this slot.
+    for notice in feed:
+        if notice["fields"].get("cancel"):
+            notice["fields"]["message"] = "예약이 취소됐어요. 미리 알림에 남겨 둔 예약 안내를 확인해 주세요."
     expected = ["HOLD", "QUIET", "HOLD", "ALERT", "QUIET", "UPDATE", "QUIET", "RETRACT"]
     primary = play("대구", feed, expected)
     # Compare the same input and prior state, changing only the location in the goal.

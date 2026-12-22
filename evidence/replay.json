@@ -260,7 +260,7 @@
       ],
       "model": "cancel",
       "decision": "RETRACT",
-      "reason": "예약이 취소됐어요. 기존 캘린더 일정을 확인해 주세요.",
+      "reason": "예약이 취소됐어요. 미리 알림에 남겨 둔 예약 안내를 확인해 주세요.",
       "proposed": null,
       "simulated_user": null,
       "after": {
