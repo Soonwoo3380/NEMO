@@ -1,107 +1,160 @@
 {
   "type": "redacted_history",
   "period": "2026-12-22",
-  "scope": "0.9.7 배포 전 시연. 처리 순서와 사용 도구, 공개 출처만 발췌.",
+  "timezone": "Asia/Seoul",
+  "version": "0.9.8",
+  "scope": "실사용 4건. 한 캡처의 식별, 조회, 저장은 한 건으로 묶었다. 시각은 앱 기록 기준이며 예정된 다음 조회는 실행 건수에 넣지 않았다.",
   "cases": [
     {
-      "subject": "BMW M3 Touring (G81)",
-      "events": [
-        {
-          "event": "FOUND",
-          "tools": [
-            "이미지 분석"
-          ],
-          "source": []
-        },
-        {
-          "event": "QUIET",
-          "tools": [
-            "inspect_sources"
-          ],
-          "source": [
-            "www.bmw.co.kr",
-            "www.bmw-m.com",
-            "newsroom.bmwgroup.com"
-          ]
-        },
-        {
-          "event": "FINDING",
-          "tools": [],
-          "source": [
-            "https://www.bmw.co.kr/content/dam/bmw/marketKR/bmw_co_kr/Pricelist/pricelist_dec2026.pdf.asset.1796788790193.pdf"
-          ]
-        },
-        {
-          "event": "QUIET",
-          "tools": [
-            "inspect_sources"
-          ],
-          "source": [
-            "shop.bmw.co.kr",
-            "www.bmw.co.kr"
-          ]
-        },
-        {
-          "event": "FINDING",
-          "tools": [],
-          "source": [
-            "https://shop.bmw.co.kr/"
-          ]
-        }
-      ]
-    },
-    {
       "subject": "우사기",
+      "capture_source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ23jKjGzUpCbqBomlQ-41mtxbTOjmzWjNE7d84-akqAg&s=10",
+      "tracking": "automatic",
       "events": [
         {
-          "event": "FOUND",
+          "kind": "FOUND",
+          "at": "2026-12-22T15:19:40+09:00",
           "tools": [
             "이미지 분석",
             "웹 조회",
-            "원본 재조사",
             "웹 조회",
-            "웹 조회",
-            "웹 조회",
-            "웹 조회",
-            "재조사로 대상 확인"
+            "웹 조회"
           ],
-          "source": []
+          "elapsedMs": 16491
         },
         {
-          "event": "HOLD",
+          "kind": "HOLD",
+          "at": "2026-12-22T15:21:12+09:00",
           "tools": [
+            "inspect_sources",
+            "inspect_sources",
+            "inspect_sources",
+            "inspect_sources",
+            "inspect_sources",
             "inspect_sources"
           ],
-          "source": [
-            "chiikawapark-tokyo.jp",
-            "chiikawamarket.jp",
-            "www.bandai.co.jp"
-          ]
+          "elapsedMs": 58755,
+          "webRequests": 6
         },
         {
-          "event": "FINDING",
-          "tools": [],
-          "source": [
-            "https://www.bandai.co.jp/candy/products/2027/4570117933516000.html"
-          ]
-        },
-        {
-          "event": "QUIET",
-          "tools": [
-            "inspect_sources"
-          ],
-          "source": [
-            "chiikawamarket.jp"
-          ]
-        },
-        {
-          "event": "FINDING",
-          "tools": [],
-          "source": [
-            "https://chiikawamarket.jp/collections/gentle-usagi-amulet-set/products/4571609413790-01"
-          ]
+          "kind": "FINDING",
+          "at": "2026-12-22T15:21:12+09:00"
         }
-      ]
+      ],
+      "discovery": "치이카와 제138화 우사기 등장편 시청",
+      "source": "https://www.youtube.com/watch?v=oGSB_BJbcXo",
+      "scheduled_action": false,
+      "next_check": "우사기 등장편의 공개 종료와 새 회차, 간호사 마스코트 재고 변화를 확인해요",
+      "due": "2026-12-23T15:21:12+09:00",
+      "product_source": "https://chiikawamarket.jp/collections/preorder/products/4571609408710-01"
+    },
+    {
+      "subject": "BMW X5",
+      "capture_source": "https://www.google.com/search?q=x5&udm=2",
+      "tracking": "automatic",
+      "events": [
+        {
+          "kind": "FOUND",
+          "at": "2026-12-22T15:19:51+09:00",
+          "tools": [
+            "이미지 분석",
+            "부분 확대"
+          ],
+          "elapsedMs": 8843
+        },
+        {
+          "kind": "QUIET",
+          "at": "2026-12-22T15:21:12+09:00",
+          "tools": [
+            "inspect_sources",
+            "inspect_sources"
+          ],
+          "elapsedMs": 53390,
+          "webRequests": 2
+        },
+        {
+          "kind": "FINDING",
+          "at": "2026-12-22T15:21:12+09:00"
+        }
+      ],
+      "discovery": "신형 BMW X5 전기차 iX5, 800V·양방향 충전 공개",
+      "source": "https://www.bmwgroup.com/en/news/general/2026/the-new-bmw-x5.html",
+      "scheduled_action": false,
+      "next_check": "BMW 코리아의 신형 X5 출시 일정·국내 사양과 인증 주행거리 발표 여부를 확인해요.",
+      "due": "2026-12-23T15:21:12+09:00",
+      "domestic_source": "https://www.bmw.co.kr/ko/all-models/x-series/suv/bmw-x5.html"
+    },
+    {
+      "subject": "국립중앙박물관 특별전 《마리 앙투아네트 스타일》",
+      "capture_source": "https://www.instagram.com/p/DfoX6CmEjaf/",
+      "tracking": "automatic",
+      "events": [
+        {
+          "kind": "FOUND",
+          "at": "2026-12-22T15:19:59+09:00",
+          "tools": [
+            "이미지 분석"
+          ],
+          "elapsedMs": 5669
+        },
+        {
+          "kind": "HOLD",
+          "at": "2026-12-22T15:20:33+09:00",
+          "tools": [
+            "inspect_sources",
+            "inspect_sources",
+            "inspect_sources"
+          ],
+          "elapsedMs": 28837,
+          "webRequests": 3
+        },
+        {
+          "kind": "FINDING",
+          "at": "2026-12-22T15:21:12+09:00"
+        }
+      ],
+      "discovery": "마리 앙투아네트 스타일 1월 하순 관람권 예매 시작",
+      "source": "https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?act=current&exhiSpThemId=3763677&listType=list&menuId=&schM=view",
+      "scheduled_action": false,
+      "next_check": "1월 16~31일 회차 예매 개시와 잔여석·휴관일 변경을 확인해요",
+      "due": "2026-12-23T15:20:33+09:00"
+    },
+    {
+      "subject": "유튜브 〈연말기념 멤버별로 선물주기〉",
+      "capture_source": "https://youtu.be/JSSeRwunfDI?t=855",
+      "tracking": "user_enabled",
+      "events": [
+        {
+          "kind": "REVIEW",
+          "at": "2026-12-22T15:21:30+09:00",
+          "tools": [
+            "이미지 분석"
+          ],
+          "elapsedMs": 6196
+        },
+        {
+          "kind": "ARM",
+          "at": "2026-12-22T15:22:33+09:00"
+        },
+        {
+          "kind": "QUIET",
+          "at": "2026-12-22T15:23:17+09:00",
+          "tools": [
+            "inspect_sources",
+            "inspect_sources"
+          ],
+          "elapsedMs": 43755,
+          "webRequests": 2
+        },
+        {
+          "kind": "FINDING",
+          "at": "2026-12-22T15:23:17+09:00"
+        }
+      ],
+      "discovery": "원이 채널 장기 휴재 공지",
+      "source": "https://www.youtube.com/channel/UCWpY0eSJtyO-qNAPbKFRSSg",
+      "scheduled_action": false,
+      "next_check": "휴재 중 새 업로드 공지나 복귀 일정 확정 여부를 확인해요",
+      "due": "2026-12-23T15:23:17+09:00"
     }
   ]
 }

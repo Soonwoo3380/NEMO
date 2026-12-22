@@ -1,4 +1,4 @@
-네모 0.9.7   |   2026.12.22   |   macOS 26.7.3 arm64   |   Python 3.13.2
+네모 0.9.8   |   2026.12.22   |   macOS 26.7.3 arm64   |   Python 3.13.2
 
 [1] unittest
 test_all_due_watches_checked_today_without_consuming_manual_budget (test_automation.Automatic.test_all_due_watches_checked_today_without_consuming_manual_budget) ... ok
@@ -149,6 +149,12 @@ test_no_raw (test_nemo.Input.test_no_raw) ... ok
 test_restart_and_duplicate (test_nemo.Input.test_restart_and_duplicate) ... ok
 test_safety (test_nemo.Input.test_safety) ... ok
 test_unclear (test_nemo.Input.test_unclear) ... ok
+test_capture_finish_order_and_duplicate (test_parallel.Parallel.test_capture_finish_order_and_duplicate) ... ok
+test_distinct_pictures_of_same_subject_share_one_watch (test_parallel.Parallel.test_distinct_pictures_of_same_subject_share_one_watch) ... ok
+test_revoked_capture_session_cannot_publish (test_parallel.Parallel.test_revoked_capture_session_cannot_publish) ... ok
+test_sibling_failure_and_pause_do_not_cancel_success (test_parallel.Parallel.test_sibling_failure_and_pause_do_not_cancel_success) ... ok
+test_stale_or_unauthorized_reply_cannot_resurrect_watch (test_parallel.Parallel.test_stale_or_unauthorized_reply_cannot_resurrect_watch) ... ok
+test_targeted_lookups_reversed_and_duplicated (test_parallel.Parallel.test_targeted_lookups_reversed_and_duplicated) ... ok
 test_candidate_needs_independent_matching_source (test_products.ProductPhotos.test_candidate_needs_independent_matching_source) ... ok
 test_empty_model_can_resolve_without_ocr (test_products.ProductPhotos.test_empty_model_can_resolve_without_ocr) ... ok
 test_matching_caption_or_unrelated_caption (test_products.ProductPhotos.test_matching_caption_or_unrelated_caption) ... ok
@@ -172,7 +178,7 @@ test_previous_text_permission_cannot_send_pixels (test_vision.Vision.test_previo
 test_textless_review_and_no_guessed_schedule (test_vision.Vision.test_textless_review_and_no_guessed_schedule) ... ok
 
 ----------------------------------------------------------------------
-Ran 169 tests in 1.905s
+Ran 175 tests in 1.917s
 
 OK
 
@@ -181,10 +187,7 @@ OK
 
 [3] macOS --check / --check-lifecycle / motion (발췌)
 worker reuse: same process, separate replies: OK
-demo ["HOLD", "QUIET", "HOLD", "ALERT", "QUIET", "UPDATE", "QUIET", "RETRACT"]
-demo OCR 모눈 마켓
-일정 OCR 모눈 마켓 팝업
-일정 초안 2028-04-05T18:00:00+09:00
+parallel burst: 4 captures, 4 lookups, overlap, 6 files → 5 unique, 10 serial writes, pause/resume, latest preserved: OK
 bundle and interest dialogs, light and dark square: OK
 tracking highlights: three links, next check, reload, error and removal: OK
 live work status: capture, matching one ID, waiting and unrestricted queue: OK
@@ -206,7 +209,7 @@ menu controls, pause, resume, item actions, no panel: OK
 sleep mark: tumble, repeating Zs, spring wake, interruption, reduce motion, restored pause: OK
 launch and quit: idle, pending work, sleep, early quit, single reply, reduce motion: OK
 template, capture, sustained work, spring stop, reduce motion: OK
-launch/quit menu frames 87 50
+launch/quit menu frames 86 50
 Retina ink bounds OK for 3823 frames
 Retina ink bounds OK for 3742 frames
 sleep cycle: Zs appear and fade, repeat, wake returns to the same contour: OK
