@@ -157,43 +157,47 @@
       "due": "2026-12-23T15:23:17+09:00"
     },
     {
-      "subject": "페르세우스 유성우 (Perseid meteor shower)",
-      "capture_source": "https://www.google.com/search?q=%EC%9C%A0%EC%84%B1%EC%9A%B0&udm=2",
-      "captured_at": "2026-12-22T16:02:30+09:00",
+      "subject": "Apple iPhone 18 Pro",
+      "capture_source": "https://www.apple.com/kr/iphone/",
+      "captured_at": "2026-12-22T16:22:25+09:00",
       "tracking": "automatic",
       "events": [
         {
           "kind": "FOUND",
-          "at": "2026-12-22T16:02:35+09:00",
+          "at": "2026-12-22T16:22:29+09:00",
           "tools": [
-            "이미지 분석"
+            "이미지 분석",
+            "웹 조회"
           ],
-          "elapsedMs": 6578,
-          "reason": "화면 중앙의 검색 결과가 유성우를 다루고, 관련 항목에 ‘페르세우스’가 표시되어 있어 페르세우스 유성우로 판단했다."
+          "elapsedMs": 7457,
+          "reason": "화면 중앙의 제품 이미지와 페이지 제목이 일치하며, Apple 공식 제품 페이지에서도 iPhone 18 Pro로 확인된다."
         },
         {
-          "kind": "QUIET",
-          "at": "2026-12-22T16:03:13+09:00",
+          "kind": "HOLD",
+          "at": "2026-12-22T16:23:12+09:00",
           "tools": [
+            "inspect_sources",
+            "inspect_sources",
+            "inspect_sources",
             "inspect_sources",
             "inspect_sources"
           ],
-          "elapsedMs": 31975,
-          "webRequests": 2,
-          "reason": "2027년 최대기 예측과 달빛 조건은 확인했지만, 한국에서 관측할 정확한 시각은 장소별 조건에 따라 달라 관심만으로 확정 일정을 만들 근거는 없습니다."
+          "elapsedMs": 35639,
+          "webRequests": 5,
+          "reason": "공식 링크와 근거를 대조할 수 없어 보류했어요."
         },
         {
           "kind": "FINDING",
-          "at": "2026-12-22T16:03:13+09:00",
-          "reason": "네모의 발견에 저장했어요. 2027년 페르세우스 유성우 최대기 예측 확인"
+          "at": "2026-12-22T16:23:12+09:00",
+          "reason": "네모의 발견에 저장했어요. iPhone 18 Pro용 iOS 27.3.1 보안 업데이트"
         }
       ],
-      "discovery": "2027년 페르세우스 유성우 최대기 예측 확인",
-      "source": "https://www.imo.net/files/data/calendar/cal2027.pdf#page=11",
+      "discovery": "iPhone 18 Pro용 iOS 27.3.1 보안 업데이트",
+      "source": "https://support.apple.com/en-asia/150281",
       "scheduled_action": false,
-      "next_check": "2027년 8월 관측 전 최대기 예측과 지역별 달 뜨고 지는 시각을 확인해요",
-      "due": "2026-12-23T16:03:13+09:00",
-      "capture_to_finding_seconds": 43
+      "next_check": "iOS 보안 업데이트와 iPhone 18 Pro의 새 서비스 공지가 바뀌었는지 확인해요",
+      "due": "2026-12-23T16:23:12+09:00",
+      "capture_to_finding_seconds": 47
     }
   ]
 }
