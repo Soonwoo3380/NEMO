@@ -3,7 +3,7 @@
   "period": "2026-12-22",
   "timezone": "Asia/Seoul",
   "version": "0.9.8",
-  "scope": "실사용 4건. 한 캡처의 식별, 조회, 저장은 한 건으로 묶었다. 시각은 앱 기록 기준이며 예정된 다음 조회는 실행 건수에 넣지 않았다.",
+  "scope": "실사용 5건. 한 캡처의 식별, 조회, 저장은 한 건으로 묶었다. 시각은 앱 기록 기준이며 예정된 다음 조회는 실행 건수에 넣지 않았다.",
   "cases": [
     {
       "subject": "우사기",
@@ -155,6 +155,45 @@
       "scheduled_action": false,
       "next_check": "휴재 중 새 업로드 공지나 복귀 일정 확정 여부를 확인해요",
       "due": "2026-12-23T15:23:17+09:00"
+    },
+    {
+      "subject": "페르세우스 유성우 (Perseid meteor shower)",
+      "capture_source": "https://www.google.com/search?q=%EC%9C%A0%EC%84%B1%EC%9A%B0&udm=2",
+      "captured_at": "2026-12-22T16:02:30+09:00",
+      "tracking": "automatic",
+      "events": [
+        {
+          "kind": "FOUND",
+          "at": "2026-12-22T16:02:35+09:00",
+          "tools": [
+            "이미지 분석"
+          ],
+          "elapsedMs": 6578,
+          "reason": "화면 중앙의 검색 결과가 유성우를 다루고, 관련 항목에 ‘페르세우스’가 표시되어 있어 페르세우스 유성우로 판단했다."
+        },
+        {
+          "kind": "QUIET",
+          "at": "2026-12-22T16:03:13+09:00",
+          "tools": [
+            "inspect_sources",
+            "inspect_sources"
+          ],
+          "elapsedMs": 31975,
+          "webRequests": 2,
+          "reason": "2027년 최대기 예측과 달빛 조건은 확인했지만, 한국에서 관측할 정확한 시각은 장소별 조건에 따라 달라 관심만으로 확정 일정을 만들 근거는 없습니다."
+        },
+        {
+          "kind": "FINDING",
+          "at": "2026-12-22T16:03:13+09:00",
+          "reason": "네모의 발견에 저장했어요. 2027년 페르세우스 유성우 최대기 예측 확인"
+        }
+      ],
+      "discovery": "2027년 페르세우스 유성우 최대기 예측 확인",
+      "source": "https://www.imo.net/files/data/calendar/cal2027.pdf#page=11",
+      "scheduled_action": false,
+      "next_check": "2027년 8월 관측 전 최대기 예측과 지역별 달 뜨고 지는 시각을 확인해요",
+      "due": "2026-12-23T16:03:13+09:00",
+      "capture_to_finding_seconds": 43
     }
   ]
 }
