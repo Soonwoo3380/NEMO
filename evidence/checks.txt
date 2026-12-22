@@ -1,0 +1,215 @@
+네모 0.9.7   |   2026.12.22   |   macOS 26.7.3 arm64   |   Python 3.13.2
+
+[1] unittest
+test_all_due_watches_checked_today_without_consuming_manual_budget (test_automation.Automatic.test_all_due_watches_checked_today_without_consuming_manual_budget) ... ok
+test_attendance_requires_proof_not_public_search (test_automation.Automatic.test_attendance_requires_proof_not_public_search) ... ok
+test_available_now_idempotent (test_automation.Automatic.test_available_now_idempotent) ... ok
+test_bad_time_does_not_turn_into_day (test_automation.Automatic.test_bad_time_does_not_turn_into_day) ... ok
+test_clear_capture_single_destination (test_automation.Automatic.test_clear_capture_single_destination) ... ok
+test_confirmed_booking_without_public_query (test_automation.Automatic.test_confirmed_booking_without_public_query) ... ok
+test_correction_and_cancellation_stay_linked (test_automation.Automatic.test_correction_and_cancellation_stay_linked) ... ok
+test_date_only_deadline_expires_at_end_of_day (test_automation.Automatic.test_date_only_deadline_expires_at_end_of_day) ... ok
+test_duplicate_across_screens (test_automation.Automatic.test_duplicate_across_screens) ... ok
+test_full_capture_budget_never_delays_web_tracking (test_automation.Automatic.test_full_capture_budget_never_delays_web_tracking) ... ok
+test_future_discovery_without_user_action (test_automation.Automatic.test_future_discovery_without_user_action) ... ok
+test_grant_required_and_old_opt_in_not_reused (test_automation.Automatic.test_grant_required_and_old_opt_in_not_reused) ... ok
+test_hour_in_korean_and_single_range (test_automation.Automatic.test_hour_in_korean_and_single_range) ... ok
+test_local_token_and_history_do_not_leave_device (test_automation.Automatic.test_local_token_and_history_do_not_leave_device) ... ok
+test_missing_or_multiple_dates_still_watches (test_automation.Automatic.test_missing_or_multiple_dates_still_watches) ... ok
+test_no_evidence_no_write (test_automation.Automatic.test_no_evidence_no_write) ... ok
+test_real_sdk_shapes_and_adjacent_citation (test_automation.Automatic.test_real_sdk_shapes_and_adjacent_citation) ... ok
+test_stop_and_local_edits_block_retries (test_automation.Automatic.test_stop_and_local_edits_block_retries) ... ok
+test_uncertain_or_private_does_not_start_search (test_automation.Automatic.test_uncertain_or_private_does_not_start_search) ... ok
+test_unlinked_quote_rejected (test_automation.Automatic.test_unlinked_quote_rejected) ... ok
+test_web_day_only_and_non_actionable_restock (test_automation.Automatic.test_web_day_only_and_non_actionable_restock) ... ok
+test_deferred_and_budget (test_capture.CaptureTests.test_deferred_and_budget) ... ok
+test_direct_context_and_duplicate (test_capture.CaptureTests.test_direct_context_and_duplicate) ... ok
+test_evidence_and_time (test_capture.CaptureTests.test_evidence_and_time) ... ok
+test_invalid_response_cannot_create_or_leak (test_capture.CaptureTests.test_invalid_response_cannot_create_or_leak) ... ok
+test_no_billing_for_sensitive_or_empty (test_capture.CaptureTests.test_no_billing_for_sensitive_or_empty) ... ok
+test_non_interest_decided_by_agent_not_pattern (test_capture.CaptureTests.test_non_interest_decided_by_agent_not_pattern) ... ok
+test_older_clients_never_trigger_unapproved_network (test_capture.CaptureTests.test_older_clients_never_trigger_unapproved_network) ... ok
+test_preflight_stays_offline (test_capture.CaptureTests.test_preflight_stays_offline) ... ok
+test_redacted_before_model (test_capture.CaptureTests.test_redacted_before_model) ... ok
+test_same_restrictions_for_manual_and_automatic (test_capture.CaptureTests.test_same_restrictions_for_manual_and_automatic) ... ok
+test_sdk_is_single_read_only_call (test_capture.CaptureTests.test_sdk_is_single_read_only_call) ... ok
+test_transport_has_only_sanitized_ocr_and_no_tools (test_capture.CaptureTests.test_transport_has_only_sanitized_ocr_and_no_tools) ... ok
+test_uncapped_captures_still_count_each_request_and_preserve_manual_limit (test_capture.CaptureTests.test_uncapped_captures_still_count_each_request_and_preserve_manual_limit) ... ok
+test_alias_summary_and_no_eligibility_required (test_findings.Findings.test_alias_summary_and_no_eligibility_required) ... ok
+test_an_unverified_product_cannot_publish (test_findings.Findings.test_an_unverified_product_cannot_publish) ... ok
+test_batch_deletion_includes_older_writes_and_excludes_inactive (test_findings.Findings.test_batch_deletion_includes_older_writes_and_excludes_inactive) ... ok
+test_cancel_stale_and_scope_change_do_not_remove_anything (test_findings.Findings.test_cancel_stale_and_scope_change_do_not_remove_anything) ... ok
+test_cannot_publish_under_new_consent_or_after_edit (test_findings.Findings.test_cannot_publish_under_new_consent_or_after_edit) ... ok
+test_canonical_link_and_later_sources_are_usable (test_findings.Findings.test_canonical_link_and_later_sources_are_usable) ... ok
+test_completed_keeps_previous_link_after_new_finding (test_findings.Findings.test_completed_keeps_previous_link_after_new_finding) ... ok
+test_current_snapshot_replaces_old_links_without_another_reminder (test_findings.Findings.test_current_snapshot_replaces_old_links_without_another_reminder) ... ok
+test_ended_event_skipped (test_findings.Findings.test_ended_event_skipped) ... ok
+test_ends_today_is_inclusive_and_draft_expires_before_delivery (test_findings.Findings.test_ends_today_is_inclusive_and_draft_expires_before_delivery) ... ok
+test_finding_independent_of_dated_output_and_previous_not_private (test_findings.Findings.test_finding_independent_of_dated_output_and_previous_not_private) ... ok
+test_highlight_without_discovery_and_invalid_candidates (test_findings.Findings.test_highlight_without_discovery_and_invalid_candidates) ... ok
+test_hold_can_save_and_quiet_keeps_timestamp (test_findings.Findings.test_hold_can_save_and_quiet_keeps_timestamp) ... ok
+test_new_content_updates_one_and_old_does_not_return (test_findings.Findings.test_new_content_updates_one_and_old_does_not_return) ... ok
+test_new_url_alone_cannot_replace_existing_discovery (test_findings.Findings.test_new_url_alone_cannot_replace_existing_discovery) ... ok
+test_no_deadline_or_exact_title_for_software_update (test_findings.Findings.test_no_deadline_or_exact_title_for_software_update) ... ok
+test_no_untrusted_or_invented_link (test_findings.Findings.test_no_untrusted_or_invented_link) ... ok
+test_older_finding_fallback_and_cleared_on_new_subject (test_findings.Findings.test_older_finding_fallback_and_cleared_on_new_subject) ... ok
+test_open_event_or_upcoming_event_despite_negative_word (test_findings.Findings.test_open_event_or_upcoming_event_despite_negative_word) ... ok
+test_protect_changed_or_deleted_reminder (test_findings.Findings.test_protect_changed_or_deleted_reminder) ... ok
+test_records_only_excludes_apple_tokens (test_findings.Findings.test_records_only_excludes_apple_tokens) ... ok
+test_three_distinct_links_but_only_one_linked_reminder (test_findings.Findings.test_three_distinct_links_but_only_one_linked_reminder) ... ok
+test_timed_cutoff_in_korea (test_findings.Findings.test_timed_cutoff_in_korea) ... ok
+test_direct_artist_guess_needs_name_in_evidence (test_interests.Interests.test_direct_artist_guess_needs_name_in_evidence) ... ok
+test_discovery_and_day_only_release_in_one_lookup (test_interests.Interests.test_discovery_and_day_only_release_in_one_lookup) ... ok
+test_discovery_does_not_override_a_private_or_skipped_capture (test_interests.Interests.test_discovery_does_not_override_a_private_or_skipped_capture) ... ok
+test_discovery_transport_only_sends_public_clues_then_subject (test_interests.Interests.test_discovery_transport_only_sends_public_clues_then_subject) ... ok
+test_manual_edit_and_revocation (test_interests.Interests.test_manual_edit_and_revocation) ... ok
+test_no_identity_from_unrelated_citation_or_guessed_face (test_interests.Interests.test_no_identity_from_unrelated_citation_or_guessed_face) ... ok
+test_no_private_unknown_or_made_up_channel_leaves_device (test_interests.Interests.test_no_private_unknown_or_made_up_channel_leaves_device) ... ok
+test_past_or_ambiguous_dates_never_assume_a_release (test_interests.Interests.test_past_or_ambiguous_dates_never_assume_a_release) ... ok
+test_public_team_game_and_vehicle_with_no_action (test_interests.Interests.test_public_team_game_and_vehicle_with_no_action) ... ok
+test_resolution_respects_subject_specific_goal_without_category_template (test_interests.Interests.test_resolution_respects_subject_specific_goal_without_category_template) ... ok
+test_second_video_shares_one_subject (test_interests.Interests.test_second_video_shares_one_subject) ... ok
+test_timed_game_release_and_test_drive (test_interests.Interests.test_timed_game_release_and_test_drive) ... ok
+test_video_with_no_dates_tracks_subject_after_discovery (test_interests.Interests.test_video_with_no_dates_tracks_subject_after_discovery) ... ok
+test_wrong_event_and_sold_out_are_not_calendar_visits (test_interests.Interests.test_wrong_event_and_sold_out_are_not_calendar_visits) ... ok
+test_agent_can_change_direction_and_finish_on_fresh_proof (test_luna.Luna.test_agent_can_change_direction_and_finish_on_fresh_proof) ... ok
+test_agent_can_stop_after_first_review_or_skip_repeated_study (test_luna.Luna.test_agent_can_stop_after_first_review_or_skip_repeated_study) ... ok
+test_agent_plans_different_questions_for_one_public_lookup (test_luna.Luna.test_agent_plans_different_questions_for_one_public_lookup) ... ok
+test_cannot_make_artist_from_face (test_luna.Luna.test_cannot_make_artist_from_face) ... ok
+test_capture_plan_skips_replanning_and_requires_new_citation (test_luna.Luna.test_capture_plan_skips_replanning_and_requires_new_citation) ... ok
+test_duplicate_question_finishes_without_another_search (test_luna.Luna.test_duplicate_question_finishes_without_another_search) ... ok
+test_empty_research_response_never_publishes_fabricated_news (test_luna.Luna.test_empty_research_response_never_publishes_fabricated_news) ... ok
+test_error_does_not_escape_or_store_a_bad_answer (test_luna.Luna.test_error_does_not_escape_or_store_a_bad_answer) ... ok
+test_every_public_subject_uses_the_same_open_ended_search (test_luna.Luna.test_every_public_subject_uses_the_same_open_ended_search) ... ok
+test_explicit_screen_date_still_goes_to_reminders (test_luna.Luna.test_explicit_screen_date_still_goes_to_reminders) ... ok
+test_failed_comparison_keeps_review_without_loop_or_guess (test_luna.Luna.test_failed_comparison_keeps_review_without_loop_or_guess) ... ok
+test_failed_parallel_branch_keeps_other_verified_sources (test_luna.Luna.test_failed_parallel_branch_keeps_other_verified_sources) ... ok
+test_failed_search_can_recover_on_fresh_capture (test_luna.Luna.test_failed_search_can_recover_on_fresh_capture) ... ok
+test_fake_discovery_not_saved (test_luna.Luna.test_fake_discovery_not_saved) ... ok
+test_fresh_identical_pixels_update_v4_review_in_place_only_once (test_luna.Luna.test_fresh_identical_pixels_update_v4_review_in_place_only_once) ... ok
+test_further_look_and_parallel_plan_after_public_identification (test_luna.Luna.test_further_look_and_parallel_plan_after_public_identification) ... ok
+test_google_failure_does_not_block_independent_review (test_luna.Luna.test_google_failure_does_not_block_independent_review) ... ok
+test_google_reverse_lookup_automatically_runs_once_after_public_review (test_luna.Luna.test_google_reverse_lookup_automatically_runs_once_after_public_review) ... ok
+test_guard_keeps_proof_and_prevents_new_requests (test_luna.Luna.test_guard_keeps_proof_and_prevents_new_requests) ... ok
+test_identity_never_chooses_news_not_even_with_valid_links (test_luna.Luna.test_identity_never_chooses_news_not_even_with_valid_links) ... ok
+test_image_search_ignores_old_budget_and_web_counts (test_luna.Luna.test_image_search_ignores_old_budget_and_web_counts) ... ok
+test_image_subject_without_automation_does_not_search (test_luna.Luna.test_image_subject_without_automation_does_not_search) ... ok
+test_independent_research_can_update_a_single_discovery_across_days (test_luna.Luna.test_independent_research_can_update_a_single_discovery_across_days) ... ok
+test_live_tracking_tool_calls_keep_only_public_state (test_luna.Luna.test_live_tracking_tool_calls_keep_only_public_state) ... ok
+test_low_value_reconsideration_can_stop_without_second_guess (test_luna.Luna.test_low_value_reconsideration_can_stop_without_second_guess) ... ok
+test_missing_or_invalid_picture_cannot_discard_identification (test_luna.Luna.test_missing_or_invalid_picture_cannot_discard_identification) ... ok
+test_multiple_searches_and_no_picture_results (test_luna.Luna.test_multiple_searches_and_no_picture_results) ... ok
+test_named_photo_can_start_without_separate_feature_or_ocr_quote (test_luna.Luna.test_named_photo_can_start_without_separate_feature_or_ocr_quote) ... ok
+test_next_lookup_uses_public_followup_and_varied_topics_without_images (test_luna.Luna.test_next_lookup_uses_public_followup_and_varied_topics_without_images) ... ok
+test_no_external_lookup_for_private_or_manual_input (test_luna.Luna.test_no_external_lookup_for_private_or_manual_input) ... ok
+test_no_recheck_for_private_sensitive_or_face_inputs (test_luna.Luna.test_no_recheck_for_private_sensitive_or_face_inputs) ... ok
+test_original_png_reaches_agent_and_recheck_despite_sensitive_ocr (test_luna.Luna.test_original_png_reaches_agent_and_recheck_despite_sensitive_ocr) ... ok
+test_original_with_incidental_text_can_keep_direct_date (test_luna.Luna.test_original_with_incidental_text_can_keep_direct_date) ... ok
+test_parallel_initial_plan_one_decision_both_sources_and_one_reminder (test_luna.Luna.test_parallel_initial_plan_one_decision_both_sources_and_one_reminder) ... ok
+test_pause_during_queued_lookup_preserves_pending_plan (test_luna.Luna.test_pause_during_queued_lookup_preserves_pending_plan) ... ok
+test_public_video_identifies_group_with_no_group_name_in_ocr (test_luna.Luna.test_public_video_identifies_group_with_no_group_name_in_ocr) ... ok
+test_real_frame_and_search_available_together_before_any_classification (test_luna.Luna.test_real_frame_and_search_available_together_before_any_classification) ... ok
+test_recapture_updates_unresolved_pre_luna_once (test_luna.Luna.test_recapture_updates_unresolved_pre_luna_once) ... ok
+test_recheck_accepts_web_answer_finished_in_prose_without_searching_again (test_luna.Luna.test_recheck_accepts_web_answer_finished_in_prose_without_searching_again) ... ok
+test_recheck_error_records_type_without_request_details (test_luna.Luna.test_recheck_error_records_type_without_request_details) ... ok
+test_recheck_uses_only_original_even_with_broken_candidate_images (test_luna.Luna.test_recheck_uses_only_original_even_with_broken_candidate_images) ... ok
+test_related_names_in_text_do_not_automatically_promote_guess (test_luna.Luna.test_related_names_in_text_do_not_automatically_promote_guess) ... ok
+test_reverse_lookup_requires_explicit_opt_in_and_key (test_luna.Luna.test_reverse_lookup_requires_explicit_opt_in_and_key) ... ok
+test_reverse_lookup_sends_only_photo_and_verifies_actual_candidates (test_luna.Luna.test_reverse_lookup_sends_only_photo_and_verifies_actual_candidates) ... ok
+test_review_rechecks_original_once_without_guess_or_ocr_noise (test_luna.Luna.test_review_rechecks_original_once_without_guess_or_ocr_noise) ... ok
+test_sensitive_terms_not_queried (test_luna.Luna.test_sensitive_terms_not_queried) ... ok
+test_separate_questions_keep_their_own_citations (test_luna.Luna.test_separate_questions_keep_their_own_citations) ... ok
+test_text_only_cited_drawing_name_without_ocr_starts_tracking (test_luna.Luna.test_text_only_cited_drawing_name_without_ocr_starts_tracking) ... ok
+test_tool_unavailable_outside_automation (test_luna.Luna.test_tool_unavailable_outside_automation) ... ok
+test_uncertain_subject_never_creates_event (test_luna.Luna.test_uncertain_subject_never_creates_event) ... ok
+test_unconfirmed_capture_and_raw_ocr_do_not_supply_search_queries (test_luna.Luna.test_unconfirmed_capture_and_raw_ocr_do_not_supply_search_queries) ... ok
+test_unrelated_ocr_private_questions_and_unconfirmed_guesses_are_not_forwarded (test_luna.Luna.test_unrelated_ocr_private_questions_and_unconfirmed_guesses_are_not_forwarded) ... ok
+test_unresolved_subject_is_not_automatically_rebilled (test_luna.Luna.test_unresolved_subject_is_not_automatically_rebilled) ... ok
+test_visual_identification_without_web_results_starts_watch (test_luna.Luna.test_visual_identification_without_web_results_starts_watch) ... ok
+test_cancellation_of_saved_overrides_rejected_edit (test_nemo.Flow.test_cancellation_of_saved_overrides_rejected_edit) ... ok
+test_conflict (test_nemo.Flow.test_conflict) ... ok
+test_edit_rejection (test_nemo.Flow.test_edit_rejection) ... ok
+test_failing_search (test_nemo.Flow.test_failing_search) ... ok
+test_fixture_sdk (test_nemo.Flow.test_fixture_sdk) ... ok
+test_handoff (test_nemo.Flow.test_handoff) ... ok
+test_hold_non_official (test_nemo.Flow.test_hold_non_official) ... ok
+test_new_unrelated_url (test_nemo.Flow.test_new_unrelated_url) ... ok
+test_no_network_default (test_nemo.Flow.test_no_network_default) ... ok
+test_personal (test_nemo.Flow.test_personal) ... ok
+test_reject_and_repeat (test_nemo.Flow.test_reject_and_repeat) ... ok
+test_retraction (test_nemo.Flow.test_retraction) ... ok
+test_simulated_openai_boundary (test_nemo.Flow.test_simulated_openai_boundary) ... ok
+test_skip_daily_without_approval (test_nemo.Flow.test_skip_daily_without_approval) ... ok
+test_stale_after_stop (test_nemo.Flow.test_stale_after_stop) ... ok
+test_stale_approval (test_nemo.Flow.test_stale_approval) ... ok
+test_date (test_nemo.Input.test_date) ... ok
+test_goal (test_nemo.Input.test_goal) ... ok
+test_limit (test_nemo.Input.test_limit) ... ok
+test_no_raw (test_nemo.Input.test_no_raw) ... ok
+test_restart_and_duplicate (test_nemo.Input.test_restart_and_duplicate) ... ok
+test_safety (test_nemo.Input.test_safety) ... ok
+test_unclear (test_nemo.Input.test_unclear) ... ok
+test_candidate_needs_independent_matching_source (test_products.ProductPhotos.test_candidate_needs_independent_matching_source) ... ok
+test_empty_model_can_resolve_without_ocr (test_products.ProductPhotos.test_empty_model_can_resolve_without_ocr) ... ok
+test_matching_caption_or_unrelated_caption (test_products.ProductPhotos.test_matching_caption_or_unrelated_caption) ... ok
+test_model_number_is_not_an_hour (test_products.ProductPhotos.test_model_number_is_not_an_hour) ... ok
+test_no_image_or_background_in_public_lookup (test_products.ProductPhotos.test_no_image_or_background_in_public_lookup) ... ok
+test_no_public_query_for_private_or_unapproved_or_skip (test_products.ProductPhotos.test_no_public_query_for_private_or_unapproved_or_skip) ... ok
+test_photo_no_date_no_text (test_products.ProductPhotos.test_photo_no_date_no_text) ... ok
+test_same_pixels_after_update_retries_old_review_only_on_new_capture (test_products.ProductPhotos.test_same_pixels_after_update_retries_old_review_only_on_new_capture) ... ok
+test_textless_product_outside_vehicles (test_products.ProductPhotos.test_textless_product_outside_vehicles) ... ok
+test_uncited_shared_or_conflicting_details_cannot_write (test_products.ProductPhotos.test_uncited_shared_or_conflicting_details_cannot_write) ... ok
+test_unverified_source_cannot_commit (test_products.ProductPhotos.test_unverified_source_cannot_commit) ... ok
+test_downloaded_claim_cannot_replace_ocr (test_vision.Vision.test_downloaded_claim_cannot_replace_ocr) ... ok
+test_identical_ocr_different_photos (test_vision.Vision.test_identical_ocr_different_photos) ... ok
+test_image_ocr_is_optional_and_never_blocks_original (test_vision.Vision.test_image_ocr_is_optional_and_never_blocks_original) ... ok
+test_large_frame_exceeding_old_thumbnail_limit (test_vision.Vision.test_large_frame_exceeding_old_thumbnail_limit) ... ok
+test_malformed_images_never_sent_or_charged (test_vision.Vision.test_malformed_images_never_sent_or_charged) ... ok
+test_multimodal_sdk_actual_wire_format (test_vision.Vision.test_multimodal_sdk_actual_wire_format) ... ok
+test_photo_and_date_one_action (test_vision.Vision.test_photo_and_date_one_action) ... ok
+test_preflight_does_not_load_key_or_model (test_vision.Vision.test_preflight_does_not_load_key_or_model) ... ok
+test_previous_text_permission_cannot_send_pixels (test_vision.Vision.test_previous_text_permission_cannot_send_pixels) ... ok
+test_textless_review_and_no_guessed_schedule (test_vision.Vision.test_textless_review_and_no_guessed_schedule) ... ok
+
+----------------------------------------------------------------------
+Ran 169 tests in 1.905s
+
+OK
+
+[2] scripts/replay.py --check
+일치 | 공지 8건, 같은 공지에 지역만 바꾼 비교 2건
+
+[3] macOS --check / --check-lifecycle / motion (발췌)
+worker reuse: same process, separate replies: OK
+demo ["HOLD", "QUIET", "HOLD", "ALERT", "QUIET", "UPDATE", "QUIET", "RETRACT"]
+demo OCR 모눈 마켓
+일정 OCR 모눈 마켓 팝업
+일정 초안 2028-04-05T18:00:00+09:00
+bundle and interest dialogs, light and dark square: OK
+tracking highlights: three links, next check, reload, error and removal: OK
+live work status: capture, matching one ID, waiting and unrestricted queue: OK
+tracking list: live rows, exclusions, pause, reopen, state restoration: OK
+local detection without OCR or model: OK
+past ignored true watch true rename dedup, pause, OS target change, tagged files only: OK
+single activity interval: image → web → verify → calendar → acknowledgement, reminder retry: OK
+independent web activity, no stuck spinner after failure: OK
+sensitive OCR on synthetic screenshot, exact original PNG: OK
+image crop valid, bad coordinates refused: OK
+image consent, original PNG/JPEG byte equality, full resolution, textless PNG → review, visual evidence: OK
+worker progress and native image crop via stdin: OK
+textless original PNG → public product → online watch without guessed timing: OK
+isolated capture → OCR → permission retry → reminder + web → calendar, restart and revoke: OK
+all-day, deadline, cancellation without deletion, expiry: OK
+undated discovery, personal edits, destructive confirmation, linked removal, failure, records only: OK
+prior capture replay, result menu, failure handling: OK
+menu controls, pause, resume, item actions, no panel: OK
+sleep mark: tumble, repeating Zs, spring wake, interruption, reduce motion, restored pause: OK
+launch and quit: idle, pending work, sleep, early quit, single reply, reduce motion: OK
+template, capture, sustained work, spring stop, reduce motion: OK
+launch/quit menu frames 87 50
+Retina ink bounds OK for 3823 frames
+Retina ink bounds OK for 3742 frames
+sleep cycle: Zs appear and fade, repeat, wake returns to the same contour: OK
+No broken requirements found.
+
+[4] codesign --verify --strict 네모.app   |   exit 0

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>네모</string>
+<key>CFBundleDisplayName</key><string>네모</string>
+<key>CFBundleExecutable</key><string>Nemo</string>
+<key>CFBundleIdentifier</key><string>local.nemo.capturewatch</string>
+<key>CFBundleVersion</key><string>22</string>
+<key>CFBundleShortVersionString</key><string>0.9.7</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>NemoSquare</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSUIElement</key><true/>
+<key>NSCalendarsFullAccessUsageDescription</key><string>확인된 경험을 네모 전용 캘린더에 저장하고, 중복과 직접 수정한 일정을 보호하기 위해 전체 접근이 필요합니다.</string>
+<key>NSRemindersFullAccessUsageDescription</key><string>예매·마감 등 할 일을 네모 전용 목록에 저장하고, 중복과 직접 수정하거나 완료한 항목을 보호하기 위해 전체 접근이 필요합니다.</string>
+<key>NSDesktopFolderUsageDescription</key><string>네모가 실행 중일 때 macOS가 바탕화면에 새로 저장한 스크린샷을 감지합니다.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>스크린샷 저장 위치가 문서 폴더인 경우 새 스크린샷을 확인합니다.</string>
+<key>NSDownloadsFolderUsageDescription</key><string>스크린샷 저장 위치가 다운로드 폴더인 경우 새 스크린샷을 확인합니다.</string>
+<key>CFBundleDevelopmentRegion</key><string>ko</string>
+</dict></plist>

@@ -1,0 +1,107 @@
+{
+  "type": "redacted_history",
+  "period": "2026-12-22",
+  "scope": "0.9.7 배포 전 시연. 처리 순서와 사용 도구, 공개 출처만 발췌.",
+  "cases": [
+    {
+      "subject": "BMW M3 Touring (G81)",
+      "events": [
+        {
+          "event": "FOUND",
+          "tools": [
+            "이미지 분석"
+          ],
+          "source": []
+        },
+        {
+          "event": "QUIET",
+          "tools": [
+            "inspect_sources"
+          ],
+          "source": [
+            "www.bmw.co.kr",
+            "www.bmw-m.com",
+            "newsroom.bmwgroup.com"
+          ]
+        },
+        {
+          "event": "FINDING",
+          "tools": [],
+          "source": [
+            "https://www.bmw.co.kr/content/dam/bmw/marketKR/bmw_co_kr/Pricelist/pricelist_dec2026.pdf.asset.1796788790193.pdf"
+          ]
+        },
+        {
+          "event": "QUIET",
+          "tools": [
+            "inspect_sources"
+          ],
+          "source": [
+            "shop.bmw.co.kr",
+            "www.bmw.co.kr"
+          ]
+        },
+        {
+          "event": "FINDING",
+          "tools": [],
+          "source": [
+            "https://shop.bmw.co.kr/"
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "우사기",
+      "events": [
+        {
+          "event": "FOUND",
+          "tools": [
+            "이미지 분석",
+            "웹 조회",
+            "원본 재조사",
+            "웹 조회",
+            "웹 조회",
+            "웹 조회",
+            "웹 조회",
+            "재조사로 대상 확인"
+          ],
+          "source": []
+        },
+        {
+          "event": "HOLD",
+          "tools": [
+            "inspect_sources"
+          ],
+          "source": [
+            "chiikawapark-tokyo.jp",
+            "chiikawamarket.jp",
+            "www.bandai.co.jp"
+          ]
+        },
+        {
+          "event": "FINDING",
+          "tools": [],
+          "source": [
+            "https://www.bandai.co.jp/candy/products/2027/4570117933516000.html"
+          ]
+        },
+        {
+          "event": "QUIET",
+          "tools": [
+            "inspect_sources"
+          ],
+          "source": [
+            "chiikawamarket.jp"
+          ]
+        },
+        {
+          "event": "FINDING",
+          "tools": [],
+          "source": [
+            "https://chiikawamarket.jp/collections/gentle-usagi-amulet-set/products/4571609413790-01"
+          ]
+        }
+      ]
+    }
+  ]
+}
