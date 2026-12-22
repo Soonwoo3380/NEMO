@@ -1,5 +1,6 @@
 import AppKit
 import Vision
+import CryptoKit
 
 typealias Map = [String:Any]
 extension Dictionary where Key==String, Value==Any {
@@ -95,7 +96,7 @@ private final class PythonPool {
 
 func execute(_ body:Map, testFolder:URL?=nil, progress:((Map)->Void)?=nil) -> Map {
     do {
-        let reuse=testFolder==nil && ["capture","tick"].contains(body.str("op"))
+        let reuse=testFolder==nil && ["capture","tick","commitCapture","commitLookup"].contains(body.str("op"))
         let process=try (reuse ? PythonPool.shared.take():nil) ?? PythonProcess(folder:testFolder,reuse:reuse)
         let result=try process.send(body,progress:progress)
         if reuse {PythonPool.shared.put(process)}
@@ -154,7 +155,28 @@ final class Desk {
     var trackingChanged:(()->Void)?
     var sleepingChanged:((Bool)->Void)?
     var items:[Map]=[] {didSet {trackingChanged?()}}
-    var busy=false {didSet {if !busy {activeWatchID=nil};trackingChanged?()}}
+    // Only this lane can change watches or run an EventKit verify → write → acknowledge.
+    // Remote calls never hold it. All scheduling and UI state stay on the main actor.
+    var writing=false {didSet {if !writing {activeWatchID=nil};trackingChanged?()}}
+    var busy:Bool {writing || !jobs.isEmpty}
+    private struct Job {
+        let watch:String?
+        var label:String
+        var stamps:[String]=[]
+        var directory:String?
+        var fingerprint:SHA256.Digest?
+        var order:Int=0
+    }
+    private let parallel=DispatchQueue(label:"nemo.analysis",qos:.utility,attributes:.concurrent)
+    // Bound memory and model concurrency independently. Overflow stays on disk until a slot opens.
+    private let width=4
+    private var jobs=[Int:Job]()
+    private var completed=[(Int,Map)]()
+    private var sequence=0
+    private var lastReport=0
+    private var analyzing:Int {jobs.values.filter{$0.watch==nil}.count}
+    private var researching:Set<String> {Set(jobs.values.compactMap(\.watch))}
+    private var lookupRetry=[String:Date]()
     private(set) var activeWatchID:String?
     var interacting=false
     var issue="" {didSet {badge?(awaiting)}}
@@ -172,29 +194,48 @@ final class Desk {
         }
     }
     private func finishActivityIfIdle(){
-        if !busy {activityLabel=nil}
+        guard !writing else {return}
+        activeWatchID=nil
+        if jobs.count>1 {
+            var counts=[String]()
+            if analyzing>0 {counts.append("캡처 \(analyzing)장 분석 중")}
+            if !researching.isEmpty {counts.append("관심사 \(researching.count)개 조회 중")}
+            activityLabel=counts.joined(separator:" · ")
+        } else {
+            activeWatchID=jobs.values.first?.watch
+            activityLabel=jobs.values.first?.label
+        }
     }
-    func receiveProgress(_ event:Map) {
+    private func lookupLabel(_ item:Map)->String {
+        let content=item.map("content")
+        return content.isEmpty ? "관련 소식 확인 중" :
+            (content.str("brand").isEmpty ? "관심 대상 확인 중":"모델 대조 중")
+    }
+    func receiveProgress(_ event:Map, job:Int?=nil) {
         guard busy else {return}
+        let label:String
         switch event.str("progress") {
-        case "analyze": activityLabel="캡처 이미지 분석 중"
-        case "zoom": activityLabel="세부 영역 확대 중"
-        case "investigate": activityLabel="캡처 대상 확인 중"
-        case "references": activityLabel="Google 사진 역검색 중"
-        case "recheck": activityLabel="캡처 원본 다시 확인 중"
+        case "analyze": label="캡처 이미지 분석 중"
+        case "zoom": label="세부 영역 확대 중"
+        case "investigate": label="캡처 대상 확인 중"
+        case "references": label="Google 사진 역검색 중"
+        case "recheck": label="캡처 원본 다시 확인 중"
         case "lookup":
             let id=event.str("watch")
             guard let item=items.first(where:{$0.str("id")==id && canTrack($0)}) else {return}
-            activeWatchID=id
-            let content=item.map("content")
-            activityLabel=content.isEmpty ? "관련 소식 확인 중" :
-                (content.str("brand").isEmpty ? "관심 대상 확인 중":"모델 대조 중")
-        default: break
+            if job==nil {activeWatchID=id}
+            label=lookupLabel(item)
+        default: return
         }
+        if let job {
+            jobs[job]?.label=label
+            finishActivityIfIdle()
+        } else {activityLabel=label}
     }
     func trackingRow(_ w:Map)->TrackingRow {
-        let running=busy && !prefs.paused && w.str("id")==activeWatchID
-        return TrackingRow(w,working:running ? activityLabel:nil)
+        let id=w.str("id")
+        let label=(busy && id==activeWatchID) ? activityLabel : jobs.values.first{$0.watch==id}?.label
+        return TrackingRow(w,working:prefs.paused ? nil:label)
     }
     let outputs=OutputBridge()
     var automation:String {autoAnalysis ? (prefs.automationID ?? ""):""}
@@ -240,7 +281,7 @@ final class Desk {
     func enableAutomation() {
         guard !busy,!checking else {return}
         checking=true
-        busy=true
+        writing=true
         activityLabel="캘린더와 미리 알림 접근 확인 중…"
         Task {
             var missing=[String]()
@@ -253,7 +294,7 @@ final class Desk {
                 resetSession()
             }
             checking=false
-            busy=false
+            writing=false
             if !missing.isEmpty {
                 issue=missing.joined(separator:" · ")+" 접근이 꺼져 있어요. 설정에서 네모에 전체 접근을 허용하면 보류한 등록을 재시도해요."
             } else {issue=""}
@@ -271,7 +312,6 @@ final class Desk {
         request(["op":"list"])
     }
     private let work=DispatchQueue(label:"nemo.background",qos:.utility)
-    private var due=Date.distantPast
     private var replayStamp:String?
     let monitor=ScreenshotMonitor()
     var resolveDirectory:()->URL=ScreenshotLocation.current
@@ -361,16 +401,18 @@ final class Desk {
         replayStamp=prefs.deferred?.first
         poll()
     }
+    private var managing:Bool {writing && jobs.isEmpty && activeWatchID==nil}
     func poll(){
-        guard !shuttingDown,!busy,!interacting,!prefs.paused else{return}
-        if replayStamp==nil, let pending=items.first(where:readyForWrite) {
-            act("saved",pending,automatic:true); return
-        }
-        if replayStamp==nil,let pending=items.first(where:findingReady) {publish(pending);return}
-        if !testing && Date().timeIntervalSince(lastReload)>300 && (!configured || items.contains(where:{!$0.map("draft").isEmpty})) {
+        guard !shuttingDown,!interacting,!prefs.paused,!managing else {return}
+        if !busy && replayStamp==nil && !testing && Date().timeIntervalSince(lastReload)>300 &&
+            (!configured || items.contains(where:{!$0.map("draft").isEmpty})) {
             request(["op":"list"]);return
         }
-        if startDueLookup() {return}
+        drain()
+        scanCaptures()
+    }
+    private func scanCaptures(){
+        guard !shuttingDown,!prefs.paused,!interacting,analyzing<width else {return}
         let once = replayStamp != nil && prefs.approvedOnce == replayStamp
         guard replayStamp==nil || autoAnalysis || once else {return}
         refreshMonitor()
@@ -383,7 +425,7 @@ final class Desk {
         }
         let excluded=sessionStamps.union(prefs.fileStamps).union(prefs.deferred ?? [])
         scanActive=true
-        work.async {
+        parallel.async {
             let result=Result { () throws -> [ScreenshotFile] in
                 let hits=try ScreenshotFile.candidates(in:directory,since:start,excluding:excluded,replay:target)
                 if hits.isEmpty, let oldDirectory, oldDirectory.path != directory.path, target != nil {
@@ -393,7 +435,7 @@ final class Desk {
             }
             DispatchQueue.main.async {
                 self.scanActive=false
-                guard !self.busy,!self.interacting,!self.prefs.paused,self.since==start,
+                guard !self.shuttingDown,!self.interacting,!self.prefs.paused,!self.managing,self.since==start,
                       self.replayStamp==target else {return}
                 guard case .success(let picks)=result else {
                     self.issue=self.accessIssue
@@ -419,24 +461,42 @@ final class Desk {
                     self.sessionStamps.formUnion(picks.map(\.stamp))
                 } else {
                     // Never upgrade pre-consent files or deferred/replayed captures to image uploads.
-                    let usePicture=self.visualEnabled && target==nil && picks[0].created>=self.visualSince
-                    let batch=Array(picks.prefix(while:{!self.visualEnabled || target != nil || ($0.created>=self.visualSince)==usePicture}).prefix(usePicture ? 1:12))
-                    self.capture(batch.map(\.url),explicit:false,stamps:batch.map(\.stamp),once:once,replayed:target != nil,visual:usePicture)
+                    let available=self.width-self.analyzing
+                    for pick in picks.prefix(available) where !self.sessionStamps.contains(pick.stamp) || target != nil {
+                        let visual=self.visualEnabled && target==nil && pick.created>=self.visualSince
+                        self.capture(pick.url,explicit:false,stamps:[pick.stamp],once:once,replayed:target != nil,visual:visual)
+                    }
                 }
             }
         }
     }
-    // The 4-second folder scan is silent. Start a real lookup immediately after analysis.
-    private func startDueLookup()->Bool {
-        guard !shuttingDown,!busy,!prefs.paused,!interacting,replayStamp==nil,configured,
-              items.contains(where:{item in
-                  let at=(item["due"] as? NSNumber)?.doubleValue ?? 0
-                  return canTrack(item) && (at==0 || (Date()>=due && at<=Date().timeIntervalSince1970))
-              })
-        else {return false}
-        due=Date().addingTimeInterval(15)
-        request(["op":"tick"])
-        return true
+    private func startDueLookups(){
+        guard !shuttingDown,!prefs.paused,!interacting,replayStamp==nil,configured,
+              !testing || testEngine != nil else {return}
+        let now=Date()
+        var active=researching
+        // Keep the oldest due time first when a backlog exceeds one wave.
+        let due=items.filter {canTrack($0) && $0.str("status") != "done"}.sorted {
+            let lhs=($0["due"] as? NSNumber)?.doubleValue ?? 0
+            let rhs=($1["due"] as? NSNumber)?.doubleValue ?? 0
+            return (lhs,$0.str("created")) < (rhs,$1.str("created"))
+        }
+        for item in due {
+            if active.count>=width {break}
+            let id=item.str("id")
+            let at=(item["due"] as? NSNumber)?.doubleValue ?? 0
+            guard !id.isEmpty,!active.contains(id),
+                  at<=now.timeIntervalSince1970,(lookupRetry[id] ?? .distantPast)<=now,
+                  !(writing && activeWatchID==id),!readyForWrite(item),!findingReady(item) else {continue}
+            active.insert(id)
+            let job=begin(Job(watch:id,label:lookupLabel(item)))
+            let req:Map=["op":"tick","id":id,"session":automation,"stage":true]
+            let test=testEngine
+            parallel.async {
+                let out=test?(req) ?? execute(req)
+                DispatchQueue.main.async {self.complete(job,out)}
+            }
+        }
     }
     var processing:Bool {busy || scanActive}
     func pickImage(){
@@ -448,10 +508,10 @@ final class Desk {
         let notice=visualEnabled ? "선택한 이미지 전체와 인식한 글을 가리지 않고 OpenAI에 보냅니다. 파일에 포함된 개인정보도 전송될 수 있어요." : "선택한 이미지에서 민감한 정보를 거른 글만 OpenAI에 보냅니다."
         panel.message=notice+" 수동 분석은 하루 최대 "+limit+"회입니다."
         panel.prompt="OpenAI로 분석"
-        if panel.runModal() == .OK, let url=panel.url {capture([url],explicit:true,visual:visualEnabled)}
+        if panel.runModal() == .OK, let url=panel.url {capture(url,explicit:true,visual:visualEnabled)}
     }
     func finish(_ data:Map){
-        busy=false
+        writing=false
         if !data.str("error").isEmpty {issue=data.str("error");badge?(true);return}
         if data["items"] != nil {
             items=data.array("items");configured=data.flag("configured");usesGoogleImages=data.flag("reverse")
@@ -480,89 +540,150 @@ final class Desk {
         let goal=item.str("nextCheck").isEmpty ? item.str("goal") : item.str("nextCheck")
         return [item.str("title"),state,goal,item.str("note")].filter{!$0.isEmpty}.joined(separator:"\n\n")
     }
-    func recordReports(_ reports:[Map],stamps:[String],directory:String?=nil,localOnly:Bool=false){
-        prefs.lastWasLocal=localOnly
-        prefs.lastInterestID=reports.count==1 ? reports.first?["watchID"] as? String : nil
-        // Match results by position, including OCR errors. Never re-bill on each poll.
+    func recordReports(_ reports:[Map],stamps:[String],directory:String?=nil,localOnly:Bool=false,order:Int?=nil){
+        // “Latest capture” follows capture order even if an older model response arrives last.
+        let latest=(order ?? sequence)>=lastReport
+        if latest {
+            lastReport=order ?? sequence
+            prefs.lastWasLocal=localOnly
+            prefs.lastInterestID=reports.count==1 ? reports.first?["watchID"] as? String : nil
+        }
+        // A coalesced job has one report for all its identical files. Legacy batches use position.
         var pending=prefs.deferred ?? []
         for (i,key) in stamps.enumerated(){
             pending.removeAll{$0==key}
             prefs.deferredDirectories?.removeValue(forKey:key)
-            if i>=reports.count || reports[i].flag("retry") {
+            let position=order==nil ? i:0
+            if position>=reports.count || reports[position].flag("retry") {
                 pending.append(key)
                 if let directory {
                     if prefs.deferredDirectories==nil {prefs.deferredDirectories=[:]}
                     prefs.deferredDirectories?[key]=directory
                 }
             } else if !prefs.fileStamps.contains(key) {
-                prefs.fileStamps.append(key)
+                if latest {prefs.fileStamps.append(key)}
+                else {prefs.fileStamps.insert(key,at:max(0,prefs.fileStamps.count-1))}
             }
         }
         prefs.deferred=pending
         sessionStamps.formUnion(stamps)
         if prefs.fileStamps.count>128 {prefs.fileStamps=Array(prefs.fileStamps.suffix(128))}
         let notes=reports.map{$0.str("message")}.filter{!$0.isEmpty}
-        prefs.lastCapture=notes.isEmpty ? "분석을 마치지 못했어요." : notes.joined(separator:"\n")
+        if latest {prefs.lastCapture=notes.isEmpty ? "분석을 마치지 못했어요." : notes.joined(separator:"\n")}
         persist()
     }
-    private func capture(_ urls:[URL],explicit:Bool,stamps:[String]=[],once:Bool=false,replayed:Bool=false,visual:Bool=false){
-        let approved=autoAnalysis || ((explicit || once) && urls.count==1)
-        guard !busy && !prefs.paused && approved else{return}
+    private func begin(_ job:Job)->Int {
+        sequence+=1
+        jobs[sequence]=job
+        jobs[sequence]?.order=sequence
+        sessionStamps.formUnion(job.stamps)
+        finishActivityIfIdle()
+        return sequence
+    }
+
+    private func capture(_ url:URL,explicit:Bool,stamps:[String]=[],once:Bool=false,replayed:Bool=false,visual:Bool=false){
+        let approved=autoAnalysis || explicit || once
+        guard !prefs.paused,approved,analyzing<width else{return}
         let noCap=uncapped && !explicit
         let includeImage=visual && visualEnabled && !replayed && !once
         let captureOp=testing ? "probe" : "capture"
         let session = !explicit && !once && !replayed ? automation : ""
-        let test=testEngine
+        let test=testEngine, stage = !testing || test != nil
         let batchStart=since
-        busy=true;hint="캡처를 분석하는 중…"
-        activityLabel=hint
-        work.async {
-            var req:Map=["op":captureOp,"approved":approved,"uncapped":noCap,"session":session]
+        let job=begin(Job(watch:nil,label:"캡처를 분석하는 중…",stamps:stamps,directory:url.deletingLastPathComponent().path))
+        parallel.async {
+            var req:Map=["op":captureOp,"approved":approved,"uncapped":noCap,"session":session,"stage":stage]
+            var fingerprint:SHA256.Digest?
             if includeImage {
+                let frame=VisualCapture.prepare(url)
                 req["imageApproved"]=true
-                req["frames"]=urls.map(VisualCapture.prepare)
-            } else {
-                req["texts"]=urls.map{(try? readText($0)) ?? ""}
-            }
-            // The user may have disabled Nemo while the image was being read.
-            guard DispatchQueue.main.sync(execute:{!self.prefs.paused && self.since==batchStart}) else {
-                DispatchQueue.main.async {
-                    self.busy=false
-                    self.finishActivityIfIdle()
+                req["frames"]=[frame]
+                if !explicit,let image=frame["image"] as? String,!image.isEmpty {
+                    fingerprint=SHA256.hash(data:Data(image.utf8))
                 }
-                return
+            } else {
+                req["texts"]=[(try? readText(url)) ?? ""]
             }
+            guard DispatchQueue.main.sync(execute:{self.admit(job,batchStart,fingerprint)}) else {return}
             let out=test?(req) ?? execute(req,progress:{event in
-                DispatchQueue.main.async {self.receiveProgress(event)}
+                DispatchQueue.main.async {self.receiveProgress(event,job:job)}
             })
-            DispatchQueue.main.async {
-                self.finish(out)
-                defer {self.finishActivityIfIdle()}
-                self.recordReports(out.array("reports"),stamps:stamps,directory:urls.first?.deletingLastPathComponent().path)
-                if out["error"]==nil {self.drain()}
+            DispatchQueue.main.async {self.complete(job,out)}
+        }
+    }
+    private func admit(_ id:Int,_ start:Date,_ fingerprint:SHA256.Digest?)->Bool {
+        guard let job=jobs[id] else {return false}
+        if !shuttingDown,!prefs.paused,since==start {
+            // Coalesce byte-identical screenshots before either can be charged twice.
+            if let fingerprint,let other=jobs.first(where:{$0.value.fingerprint==fingerprint && $0.value.directory==job.directory}) {
+                jobs[other.key]?.stamps.append(contentsOf:job.stamps)
+                jobs[other.key]?.order=max(other.value.order,job.order)
+            } else {
+                jobs[id]?.fingerprint=fingerprint
+                return true
             }
+        }
+        jobs.removeValue(forKey:id)
+        finishActivityIfIdle()
+        if started && since==start {scanCaptures()}
+        return false
+    }
+    private func complete(_ id:Int,_ result:Map){
+        guard jobs[id] != nil,!shuttingDown else {return}
+        completed.append((id,result))
+        drain()
+    }
+    private func retire(_ id:Int,_ result:Map){
+        guard let job=jobs.removeValue(forKey:id) else {return}
+        if let watch=job.watch {
+            lookupRetry[watch]=result["error"]==nil ? nil:Date().addingTimeInterval(30)
+        } else {
+            recordReports(result.array("reports"),stamps:job.stamps,directory:job.directory,order:job.order)
+            if started {scanCaptures()}
         }
     }
     func drain(){
-        guard !shuttingDown,!busy,!prefs.paused,!interacting else {return}
-        if let w=items.first(where:readyForWrite) {
+        guard !shuttingDown else {return}
+        startDueLookups()
+        guard !writing else {return}
+        // Publish completed work in one lane. The app never applies a snapshot
+        // from a model worker, which could predate a different worker's save.
+        if !completed.isEmpty {
+            let (id,out)=completed.removeFirst()
+            if out["error"] != nil || (testing && testEngine==nil) {
+                finish(out)
+                retire(id,out)
+                drain()
+                finishActivityIfIdle()
+            } else {
+                let requestBody:Map
+                if jobs[id]?.watch != nil {
+                    requestBody=["op":"commitLookup","lookup":out.map("lookup")]
+                } else {
+                    requestBody=["op":"commitCapture","reports":out.array("reports")]
+                }
+                request(requestBody,job:id)
+            }
+            return
+        }
+        guard !prefs.paused,!interacting,replayStamp==nil else {return}
+        let active=researching
+        if let w=items.first(where:{!active.contains($0.str("id")) && readyForWrite($0)}) {
             act("saved",w,automatic:true)
-        } else if let w=items.first(where:findingReady) {
+        } else if let w=items.first(where:{!active.contains($0.str("id")) && findingReady($0)}) {
             publish(w)
-        } else {
-            _=startDueLookup()
         }
     }
-    func request(_ args:Map){
-        guard !busy else{return}
-        busy=true
+    func request(_ args:Map,job:Int?=nil){
+        guard !writing else{return}
+        writing=true
         let op=args.str("op")
         var body=args
         body["session"]=automation
         if op=="list" {lastReload=Date()}
         if op=="tick" {hint="관심사 웹 조회 중…";activityLabel=hint}
         else if op=="saved" || op=="findingSaved" {activeWatchID=args.str("id");activityLabel="등록 결과 기록 중…"}
-        else if op != "list" {activityLabel="관심사 갱신 중…"}
+        else if op != "list" && job==nil {activityLabel="관심사 갱신 중…"}
         let req=body, test=testEngine
         if testing && test==nil {
             precondition(op=="list")
@@ -577,6 +698,7 @@ final class Desk {
             })
             DispatchQueue.main.async {
                 self.finish(result)
+                if let job {self.retire(job,result)}
                 defer {self.finishActivityIfIdle()}
                 if op=="list",result["error"]==nil,!self.shuttingDown {
                     if !self.testing && self.prefs.setupOffered != true && !self.enabled {
@@ -606,19 +728,19 @@ final class Desk {
                         self.persist()
                     }
                 }
-                if result["error"]==nil {self.drain()}
-                if op=="list",self.started,!self.busy {self.refreshMonitor()}
+                if result["error"]==nil || !self.completed.isEmpty || job != nil {self.drain()}
+                if op=="list",self.started {self.refreshMonitor()}
             }
         }
     }
     func act(_ op:String, _ w:Map, extras:Map=[:],automatic:Bool=false){
         var req:Map=["op":op,"id":w.str("id"),"version":w["version"] ?? -1,"stamp":w.str("stamp"),"automatic":automatic,"session":automation]
         req.merge(extras){_,n in n}
-        if op=="arm" {due=Date.distantPast}
+        if op=="arm" {lookupRetry.removeValue(forKey:w.str("id"))}
         if op != "saved" {request(req);return}
-        guard !shuttingDown,!busy,!prefs.paused,(!automatic || readyForWrite(w)) else{return}
+        guard !shuttingDown,!writing,!prefs.paused,(!automatic || readyForWrite(w)) else{return}
         let key=w.str("id")
-        busy=true
+        writing=true
         retryAt[key]=Date().addingTimeInterval(300)
         req["op"]="verify"
         activeWatchID=key
@@ -634,16 +756,16 @@ final class Desk {
     private func storeVerified(_ w:Map,_ verification:Map,_ check:Map){
         let automatic=verification.flag("automatic")
         var req=verification
-        if check.flag("duplicate") {busy=false;request(["op":"list"]);return}
+        if check.flag("duplicate") {writing=false;request(["op":"list"]);return}
         guard check["error"]==nil else {
-            issue=check.str("error");busy=false;request(["op":"list"]);return
+            issue=check.str("error");writing=false;request(["op":"list"]);return
         }
         Task {
-            defer {finishActivityIfIdle()}
+            defer {if !writing && !completed.isEmpty {drain()};finishActivityIfIdle()}
             do {
                 guard !shuttingDown,!prefs.paused, !automatic || isAutomatic(w) else {
                     retryAt.removeValue(forKey:w.str("id"))
-                    busy=false
+                    writing=false
                     return
                 }
                 let plan=try OutputPlan(w)
@@ -660,10 +782,10 @@ final class Desk {
                     }
                 }
                 req["op"]="saved"
-                busy=false
+                writing=false
                 request(req)
             } catch {
-                busy=false
+                writing=false
                 issue=(error as? OutputFailure)?.message ?? "네모 목록에 저장하지 못했어요. 기본 계정과 권한을 확인해 주세요."
                 badge?(true)
                 if let problem=error as? OutputFailure,problem.conflict,automatic {
@@ -677,11 +799,11 @@ final class Desk {
 
 extension Desk {
     private func publish(_ item:Map) {
-        guard !busy,!shuttingDown,!prefs.paused,findingReady(item) else {return}
+        guard !writing,!shuttingDown,!prefs.paused,findingReady(item) else {return}
         let id=item.str("id")
         let verify:Map=["id":id,"version":item["version"] ?? -1,"op":"verifyFinding",
                         "session":automation,"stamp":item.map("findingDraft").str("key")]
-        busy=true
+        writing=true
         activeWatchID=id
         activityLabel="발견 내용 확인 중"
         retryAt["finding-"+id]=Date().addingTimeInterval(300)
@@ -694,16 +816,16 @@ extension Desk {
 
     private func writeFinding(_ item:Map,_ verify:Map,_ check:Map) {
         Task {
-            defer {finishActivityIfIdle()}
+            defer {if !writing && !completed.isEmpty {drain()};finishActivityIfIdle()}
             var confirm=verify
             do {
                 guard check.flag("verified") else {
                     issue=check.str("error")
-                    busy=false
+                    writing=false
                     request(["op":"list"])
                     return
                 }
-                guard !shuttingDown,!prefs.paused,canPublish(item) else {busy=false;return}
+                guard !shuttingDown,!prefs.paused,canPublish(item) else {writing=false;return}
                 let plan=try FindingPlan(item)
                 activityLabel=plan.previous.isEmpty ? "발견 저장 중":"발견 갱신 중"
                 let result:(String,Bool)
@@ -718,10 +840,10 @@ extension Desk {
                 confirm["op"]="findingSaved"
                 confirm["token"]=result.0
                 confirm["personal"]=result.1
-                busy=false
+                writing=false
                 request(confirm)
             } catch {
-                busy=false
+                writing=false
                 issue=(error as? OutputFailure)?.message ?? "미리 알림의 발견 목록을 확인해 주세요."
                 if (error as? OutputFailure)?.conflict==true {
                     confirm["op"]="findingProtected"
@@ -738,7 +860,7 @@ extension Desk {
         guard !busy,!shuttingDown,!rows.isEmpty else {return}
         let targets:[Map]=rows.map{["id":$0.str("id"),"version":$0["version"] ?? -1]}
         let request:Map=["op":"checkRemoval","targets":targets,"scope":linked ? "tracking":"records","session":automation]
-        busy=true
+        writing=true
         activityLabel="삭제할 항목 확인 중"
         let test=testEngine
         work.async {
@@ -750,7 +872,7 @@ extension Desk {
     }
 
     private func removalFailed(_ message:String) {
-        busy=false
+        writing=false
         finishActivityIfIdle()
         let text=message.isEmpty ? "목록이 바뀌었어요. 다시 확인해 주세요.":message
         if let notify=removalNotice {notify(text)} else {issue=text}

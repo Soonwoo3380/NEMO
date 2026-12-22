@@ -4,7 +4,7 @@ import sys
 import json
 from pathlib import Path
 from time import monotonic
-from capture import ingest
+from capture import ingest, commit_capture
 from vision import google_images_enabled
 from findings import acknowledge,remove_records,expired,recent_news
 from engine import parse_capture, DB, now, log, skip, save_event, digest, encode, unsafe
@@ -26,6 +26,61 @@ def config():
                 conf[k]=v.strip().strip("'\"")
     return conf
 
+def lookup(db,item,clock,conf,progress):
+    """Run the network work without holding a transaction or changing any watch."""
+    from research import run
+    os.environ["OPENAI_API_KEY"]=conf["OPENAI_API_KEY"]
+    os.environ["NEMO_MODEL"]=conf.get("NEMO_MODEL","")
+    reply=dict(id=item["id"],version=item["version"],due=item["due"])
+    usage=[]
+    db.record_web(clock)
+    started=monotonic()
+    try:
+        if progress: progress("lookup",item["id"])
+        verdict,proof,calls=run(item,clock,usage=usage)
+        reply.update(verdict=verdict,proof=proof,calls=calls)
+    except InterruptedError:
+        reply["paused"]=True
+    except Exception as err:
+        reply["failure"]=type(err).__name__
+    finally:
+        for _ in usage[1:]: db.record_web(clock)
+    reply.update(elapsedMs=round(1000*(monotonic()-started)),webRequests=len(usage))
+    return reply
+
+def commit_lookup(db,reply,clock,active,merged):
+    """Apply only to the selected watch. A late reply cannot undo a merge, stop or edit."""
+    item=next((w for w in db.all() if w["id"]==reply["id"]),None)
+    if (not item or not active(item) or not item["online"] or item["status"]=="done"
+            or (item["version"],item["due"])!=(reply["version"],reply["due"])):
+        return "",""
+    msg=alert=""
+    failure=reply.get("failure")
+    item["due"]=clock.timestamp()+86400
+    if reply.get("paused"):
+        item["due"]=clock.timestamp()
+        log(item,"HOLD","일시 정지로 조사를 멈췄어요. 활성화하면 이어서 확인해요.",clock)
+    elif not failure:
+        try:
+            item.pop("firstSearch",None)
+            result=research_result(db,item,reply["verdict"],clock,reply["proof"],reply["calls"])
+            if result=="MERGED":
+                merged[item["id"]]=item["mergedInto"]
+                return "",""
+            if result in ("ALERT","RETRACT","UPDATE"):
+                msg,alert=item["note"],result
+        except Exception as err:
+            failure=type(err).__name__
+    if failure:
+        item=db.get(item["id"])
+        item["due"]=clock.timestamp()+3600
+        msg="조회 실패 · 네트워크, 모델 설정 및 API 한도를 확인하세요."
+        log(item,"ERROR",msg,clock,error=failure)
+    if item["history"]:
+        item["history"][0].update(elapsedMs=reply["elapsedMs"],webRequests=reply["webRequests"])
+    db.put(item)
+    return msg,alert
+
 def main(db, req, clock, progress=None):
     op=req.get("op","list")
     if op=="preflight":
@@ -45,7 +100,8 @@ def main(db, req, clock, progress=None):
     merged={}
     def active(i):
         return not i.get("session") or i["session"]==session
-    if op in ("list","tick","capture"):
+    stage=req.get("stage") is True and op in ("capture","probe","tick")
+    if not stage and op in ("list","tick","capture","commitCapture","commitLookup"):
         for w in db.all():
             if w.get("findingDraft") and expired(w["findingDraft"],clock):
                 w.pop("findingDraft")
@@ -80,58 +136,37 @@ def main(db, req, clock, progress=None):
                     result=dict(code="IMAGE",message="이미지를 읽지 못했어요. 파일 형식과 용량을 확인해 주세요.",retry=True)
                 else:
                     result=ingest(db,frame.get("text") or "",clock,conf,capture_limit,fixture=fixture,session=session,
-                                  image=image,image_approved=True,progress=progress)
+                                  image=image,image_approved=True,progress=progress,stage=stage)
                     if result["code"] in ("NEW","REVIEW","SKIP"):
                         result["message"]="이미지 분석 · "+result["message"]
                 reports.append(result)
         else:
-            reports=[ingest(db,t,clock,conf,capture_limit,fixture=fixture,session=session) for t in req["texts"][:24]]
-        if reports:
-            msg=reports[-1]["message"]
+            reports=[ingest(db,t,clock,conf,capture_limit,fixture=fixture,session=session,stage=stage) for t in req["texts"][:24]]
+        if stage: return dict(reports=reports)
+        if reports: msg=reports[-1]["message"]
+    elif op=="commitCapture":
+        reports=[commit_capture(db,r,session) for r in req["reports"]]
+        if reports: msg=reports[-1]["message"]
     elif op in ("checkRemoval","removeRecords"):
         preview=remove_records(db,req,active)
         if preview is not None: return preview
         msg="선택한 기록을 삭제했어요."
     elif op=="list": pass
     elif op=="tick":
-        due=[i for i in db.all() if i["online"] and active(i) and i["status"]!="done" and i["due"]<=clock.timestamp()]
+        due=[i for i in db.all() if i["online"] and active(i) and i["status"]!="done"
+             and i["due"]<=clock.timestamp() and ("id" not in req or req["id"]==i["id"])]
         if due and conf.get("OPENAI_API_KEY"):
             item=min(due,key=lambda x:(x["due"],x["created"]))
-            db.record_web(clock)
-            from research import run
-            item["due"]=clock.timestamp()+86400
-            db.put(item)
-            os.environ["OPENAI_API_KEY"]=conf["OPENAI_API_KEY"]
-            os.environ["NEMO_MODEL"]=conf.get("NEMO_MODEL","")
-            result=None
-            usage=[]
-            started=monotonic()
-            try:
-                if progress: progress("lookup",item["id"])
-                verdict,proof,calls=run(item,clock,usage=usage)
-                item.pop("firstSearch",None)
-                result=research_result(db,item,verdict,clock,proof,calls)
-                if result in ("ALERT","RETRACT","UPDATE"):
-                    msg=item["note"]
-                    alert=result
-            except InterruptedError:
-                item["due"]=clock.timestamp()
-                log(item,"HOLD","일시 정지로 조사를 멈췄어요. 활성화하면 이어서 확인해요.",clock)
-            except Exception as err:
-                item["due"]=clock.timestamp()+3600
-                msg="조회 실패 · 네트워크, 모델 설정 및 API 한도를 확인하세요."
-                log(item,"ERROR",msg,clock,error=type(err).__name__)
-            finally:
-                for _ in usage[1:]: db.record_web(clock)
-            if result=="MERGED":
-                merged[item["id"]]=item["mergedInto"]
-            else:
-                if item["history"]:
-                    item["history"][0]["elapsedMs"]=round(1000*(monotonic()-started))
-                    item["history"][0]["webRequests"]=len(usage)
-                db.put(item)
+            reply=lookup(db,item,clock,conf,progress)
+            if stage: return dict(lookup=reply)
+            msg,alert=commit_lookup(db,reply,clock,active,merged)
         elif due:
             msg="조회 실패 · 네모의 API 키를 확인하세요."
+            if stage: return dict(error=msg)
+        elif stage: return dict(lookup={})
+    elif op=="commitLookup":
+        if req.get("lookup"):
+            msg,alert=commit_lookup(db,req["lookup"],clock,active,merged)
     else:
         item=db.get(req["id"])
         if item["version"]!=req["version"]:

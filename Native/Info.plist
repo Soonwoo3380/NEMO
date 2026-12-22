@@ -5,8 +5,8 @@
 <key>CFBundleDisplayName</key><string>네모</string>
 <key>CFBundleExecutable</key><string>Nemo</string>
 <key>CFBundleIdentifier</key><string>local.nemo.capturewatch</string>
-<key>CFBundleVersion</key><string>22</string>
-<key>CFBundleShortVersionString</key><string>0.9.7</string>
+<key>CFBundleVersion</key><string>23</string>
+<key>CFBundleShortVersionString</key><string>0.9.8</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>NemoSquare</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>

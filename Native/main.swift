@@ -86,6 +86,7 @@ if CommandLine.arguments.contains("--preflight-last") {
 }
 if CommandLine.arguments.contains("--check") {
     checkWorkerReuse()
+    checkParallelCaptures()
     let result=execute(["op":"demo"])
     let ocr=(try? readText(root.appendingPathComponent("Demo/poster.png"))) ?? ""
     print("demo",result.array("frames").map{$0.str("kind")},result.str("error"))
@@ -197,7 +198,7 @@ if CommandLine.arguments.contains("--check") {
     precondition(list.rows[0].state=="다음 조회 대기" && !list.rows[0].upcoming.isEmpty)
     precondition(!list.rows[0].working && list.rows[1].state=="조회 순서 대기")
     checkList("waiting")
-    d.busy=true
+    d.writing=true
     d.receiveProgress(["progress":"investigate"])
     precondition(list.activity=="캡처 대상 확인 중" && list.rows.allSatisfy{!$0.working})
     d.receiveProgress(["progress":"recheck"])

@@ -118,11 +118,14 @@ def validated(answer,text,*,has_image=False):
                     public=answer.get("public") is True,certain=answer.get("certain") is True)
     return prepare(dict(kind=kind,**data),answer,text)
 
-def ingest(db,raw,clock,conf,limit,*,fixture=None,session="",image=None,image_approved=False,progress=None):
+def ingest(db,raw,clock,conf,limit,*,fixture=None,session="",image=None,image_approved=False,progress=None,stage=False):
     """Return one safe result for each file, including incomplete work."""
     def outcome(code,message,retry=False,watch=None):
         result=dict(code=code,message=message,retry=retry)
-        if watch: result["watchID"]=watch["id"]
+        if watch:
+            result["watchID"]=watch["id"]
+            if stage and code in ("NEW","REVIEW"):
+                result["candidate"]=watch
         return result
     if image is not None:
         if image_approved is not True or not valid_image(image):
@@ -218,7 +221,7 @@ def ingest(db,raw,clock,conf,limit,*,fixture=None,session="",image=None,image_ap
         links=proof.get("links",[]) if d.get("public") else [],tools=answer.get("_steps",[]),
         source="fixture" if fixture else ("vision" if image else "agent"),
         evidence="\n".join(filter(None,[d["evidence"],"이미지 · "+d["visual"] if d.get("visual") else ""])))
-    db.put(item)
+    if not stage: db.put(item)
     if review:
         return outcome("REVIEW",d["reason"] if image else "관심사에 추가했어요. 조건을 확인해 주세요.",watch=item)
     if item["online"] and "content" in item:
@@ -230,3 +233,22 @@ def ingest(db,raw,clock,conf,limit,*,fixture=None,session="",image=None,image_ap
         label="캘린더" if plan["destination"]=="calendar" else "미리 알림"
         return outcome("NEW",label+"에 등록할 내용을 확인했어요.",watch=item)
     return outcome("NEW","웹 추적을 시작했어요." if item["online"] else "관심사에 추가했어요. 웹 추적은 꺼져 있어요.",watch=item)
+
+def commit_capture(db,report,session):
+    """Recheck uniqueness after concurrent identification. Only the app's writer calls this."""
+    report=dict(report)
+    item=report.pop("candidate",None)
+    if not item: return report
+    if item.get("session","") not in ("",session):
+        raise ValueError("자동화 설정이 바뀌었어요.")
+    old=next((w for w in db.all() if w["key"]==item["key"]),None)
+    if item["version"]>1:
+        # An image retry can replace only the unchanged watch it examined.
+        if not old or old["id"]!=item["id"] or old["version"]+1!=item["version"]:
+            return dict(code="DUP",message="이미 갱신된 관심사예요.",retry=False)
+    elif old:
+        return dict(code="DUP",message="이미 등록한 관심사예요.",retry=False,watchID=old["id"])
+    if not item.get("draft") and (same:=matching_watch(db,item)):
+        return dict(code="DUP",message="이미 같은 관심사를 추적 중이에요.",retry=False,watchID=same["id"])
+    db.put(item)
+    return report

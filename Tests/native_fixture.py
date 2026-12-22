@@ -52,18 +52,44 @@ def lookup(watch,clock,usage=None):
                  action="모눈 방송 생중계",reason="누구나 시청할 수 있어요."),
             dict(text=anchor+"\n"+quote+"\n"+news,links=[link,url],citations={link:[anchor,news],url:[quote]}),["read_watch","inspect_sources"])
 
+def burst_classify(number):
+    def model(text,*_,image=None,**options):
+        from vision import valid_image
+        assert valid_image(image)
+        return dict(kind="track",focus="other",title="모눈 전시 "+str(number),goal="전시 소식",
+                    reason="신규 전시 안내",evidence="",schedule="",purpose="none",action="",
+                    public=True,certain=False,visual="색상이 다른 전시 포스터")
+    return model
+
+def burst_lookup(watch,clock,usage=None):
+    subject=watch["title"]
+    n=subject.split()[-1]
+    url="https://nemo.example/shows/"+n
+    action=subject+(" 예매 시작" if int(n)%2 else " 무료 관람")
+    quote=action+" 2028-06-14 14:00"
+    news=subject+"의 도록을 볼 수 있어요."
+    discovery=dict(action="도록 보기",official=True,summary=news,url=url,validUntil=None)
+    return (dict(kind="open",ref="show-"+n,official=True,eligible=True,quote=quote,url=url,
+                 when="2028-06-14T14:00:00+09:00",purpose="start" if int(n)%2 else "experience",
+                 action=action,reason="전시 일정 안내",discovery=discovery),
+            dict(text=quote+"\\n"+news,links=[url],citations={url:[quote,news]}),["inspect_sources"])
+
 def entry():
     request=json.load(sys.stdin)
     if request["op"]=="probe":
         request["op"]="capture"
     model=product_photo if request.get("session")=="offline-visual-product" else classify
+    web=lookup
+    if request.get("session")=="offline-burst":
+        model=burst_classify(request.get("number"))
+        web=burst_lookup
     folder=Path(sys.argv[1]).resolve()
     # AppKit and getcwd can use different Unicode representations of the same Mac path.
     if not folder.parent.samefile(Path.cwd()/".build/probe"):
         raise ValueError("fixture directory must be a direct child of .build/probe")
     db=DB(folder/"offline.sqlite")
     with patch("main.config",return_value={"OPENAI_API_KEY":"offline-only"}), \
-         patch("capture.classify",side_effect=model),patch("research.run",side_effect=lookup):
+         patch("capture.classify",side_effect=model),patch("research.run",side_effect=web):
         def notify(phase,watch=""):
             print(encode(dict(progress=phase,watch=watch)),flush=True)
         print(encode(main(db,request,now(),notify if request.get("streamProgress") else None)))
