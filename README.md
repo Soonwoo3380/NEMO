@@ -100,3 +100,11 @@ python3.13 -m venv .venv
 </details>
 
 2026 LangChain Personal Agent Hackathon · 팀 김국밥 · 네모 0.9.8
+
+## 저작권
+
+Copyright © 2026 Soonwoo3380. All rights reserved.
+
+이 프로젝트는 포트폴리오 목적으로 공개되어 있습니다. 관련 법률이나 GitHub 이용약관에서 허용하는 경우를 제외하고, 자체 제작한 코드와 자료를 복제·수정·배포하거나 상업적으로 이용하려면 사전 허가가 필요합니다. 외부 자료에는 각 권리자의 이용 조건이 적용됩니다.
+
+[저작권 고지 전문](LICENSE)
