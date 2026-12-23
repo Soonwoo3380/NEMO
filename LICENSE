@@ -1,30 +1,42 @@
-NEMO
+NEMO 비상업적 학습 및 연구용 라이선스
+NEMO Noncommercial Study and Research License
 
-Copyright © 2026 Soonwoo3380. All rights reserved.
+Copyright © 2026 Soonwoo3380.
 
-저작권 고지
+한국어
 
-이 저장소는 포트폴리오 목적으로 공개되어 있습니다. 이 고지는 Soonwoo3380이
-저작권을 보유한 소스 코드, 문서, 디자인, 이미지, 로고 및 기타 자료에 적용됩니다.
+이 라이선스는 Soonwoo3380이 저작권을 보유한 소스 코드, 문서, 디자인, 이미지,
+로고 및 기타 자료에 적용됩니다.
 
-관련 법률 또는 GitHub 이용약관에 따라 허용되는 경우를 제외하고, 위 자료의
-전부 또는 일부를 복제, 수정, 배포하거나 상업적으로 이용하려면 저작권자의
-사전 허가가 필요합니다. GitHub에서 공개 저장소를 열람하고 포크하는 행위는
-GitHub 이용약관에 따라 허용됩니다.
+이 프로젝트는 포트폴리오 및 학습 목적으로 공개되어 있습니다. 개인은 비상업적 학습과 연구를 위해 소스 코드를 열람, 복제, 수정하고 실행할 수 있습니다.
+이 목적에 필요한 범위에서 포함된 자료를 사용하고 원본과 수정본을 직접 빌드,
+설치 및 실행할 수 있습니다.
 
+저작권자의 사전 허가 없이 원본이나 수정본의 전부 또는 일부를 상업적으로 이용하거나 판매·재배포할 수 없습니다. 무료 재배포도 포함됩니다.
+명시적으로 허용하지 않은 권리는 저작권자에게 있습니다.
+
+이 조건은 관련 법률이나 GitHub 이용약관에서 허용하는 행위를 제한하지 않습니다.
+여기에는 GitHub에서 공개 저장소를 열람하고 포크하는 행위가 포함됩니다.
 제3자의 코드, 글꼴, 데이터 및 기타 자료에는 각 권리자의 라이선스와 이용 조건이
-적용됩니다. 이 고지는 해당 조건을 변경하지 않습니다.
+적용됩니다.
 
-Copyright Notice
+English
 
-This repository is publicly available for portfolio purposes. This notice
-applies to source code, documentation, designs, images, logos, and other
-materials in which Soonwoo3380 owns the copyright.
+This license applies to source code, documentation, designs, images, logos,
+and other materials in which Soonwoo3380 owns the copyright.
 
-Except as permitted by applicable law or the GitHub Terms of Service,
-copying, modifying, distributing, or commercially using any part of these
-materials requires prior permission from the copyright holder. You may
-view and fork this public repository on GitHub under its Terms of Service.
+This project is publicly available for portfolio and educational purposes.
+Individuals may view, copy, modify, and run the source code for their own
+noncommercial study and research. For those purposes, they may use the
+included materials as needed and build, install, and run both original
+and modified versions.
 
-Third-party code, fonts, data, and other materials remain subject to their
-respective licenses and terms of use. This notice does not change those terms.
+Without prior permission from the copyright holder, you may not commercially
+use, sell, or redistribute any part of the original or modified versions.
+This includes redistribution free of charge. All rights not expressly
+granted are reserved.
+
+These terms do not restrict activities permitted by applicable law or the
+GitHub Terms of Service, including viewing and forking this public repository
+on GitHub. Third-party code, fonts, data, and other materials remain subject
+to their respective licenses and terms of use.
